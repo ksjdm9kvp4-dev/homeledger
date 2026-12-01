@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HomeLedger — Household Budget</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand"><span class="logo">◈</span> HomeLedger</div>
+  <nav class="nav" id="nav">
+    <a href="#/overview" data-route="overview" class="active">Overview</a>
+    <a href="#/transactions" data-route="transactions">Transactions</a>
+    <a href="#/budgets" data-route="budgets">Budgets</a>
+    <a href="#/goals" data-route="goals">Goals</a>
+    <a href="#/reports" data-route="reports">Reports</a>
+  </nav>
+  <div class="month-picker">
+    <button id="prevMonth" title="Previous month">‹</button>
+    <span id="monthLabel">November 2026</span>
+    <button id="nextMonth" title="Next month">›</button>
+  </div>
+</header>
+
+<main>
+  <!-- OVERVIEW -->
+  <section id="page-overview" class="page active">
+    <div class="cards">
+      <div class="card income"><span class="label">Income</span><strong id="sumIncome">¥0</strong><span class="sub" id="sumIncomeSub"></span></div>
+      <div class="card expense"><span class="label">Spending</span><strong id="sumExpense">¥0</strong><span class="sub" id="sumExpenseSub"></span></div>
+      <div class="card savings"><span class="label">Saved this month</span><strong id="sumSaved">¥0</strong><span class="sub" id="sumSavedSub"></span></div>
+      <div class="card rate"><span class="label">Savings rate</span><strong id="sumRate">0%</strong><span class="sub" id="sumRateSub"></span></div>
+    </div>
+
+    <div class="grid2">
+      <div class="panel">
+        <h2>Spending by category</h2>
+        <canvas id="donut" width="520" height="300"></canvas>
+        <ul class="legend" id="donutLegend"></ul>
+      </div>
+      <div class="panel">
+        <h2>Last 6 months</h2>
+        <canvas id="bars" width="520" height="300"></canvas>
+        <p class="hint">Income vs spending, Jul – Nov 2026. December is a plan, not actuals.</p>
+      </div>
+    </div>
+
+    <div class="grid2">
+      <div class="panel">
+        <h2>Budget at a glance</h2>
+        <div id="budgetGlance"></div>
+        <p><a href="#/budgets">Manage budgets →</a></p>
+      </div>
+      <div class="panel">
+        <h2>Recent transactions</h2>
+        <ul class="txlist" id="recentTx"></ul>
+        <p><a href="#/transactions">All transactions →</a></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- TRANSACTIONS -->
+  <section id="page-transactions" class="page">
+    <div class="panel">
+      <h2>Add a transaction</h2>
+      <form id="txForm" class="formgrid">
+        <label>Date <input type="date" id="fDate" required></label>
+        <label>Description <input type="text" id="fDesc" placeholder="e.g. Weekly groceries" required></label>
+        <label>Type
+          <select id="fType"><option value="expense">Expense</option><option value="income">Income</option></select>
+        </label>
+        <label>Category <select id="fCat"></select></label>
+        <label>Amount (¥) <input type="number" id="fAmount" min="0.01" step="0.01" placeholder="0.00" required></label>
+        <button type="submit" class="btn">Add transaction</button>
+      </form>
+      <p class="hint" id="formMsg"></p>
+    </div>
+    <div class="panel">
+      <h2>Transactions — <span id="txMonthLabel"></span></h2>
+      <div class="filters">
+        <select id="filterType"><option value="all">All types</option><option value="income">Income</option><option value="expense">Expense</option></select>
+        <select id="filterCat"><option value="all">All categories</option></select>
+        <input type="search" id="filterText" placeholder="Search description…">
+      </div>
+      <table class="table">
+        <thead><tr><th>Date</th><th>Description</th><th>Category</th><th class="num">Amount</th><th></th></tr></thead>
+        <tbody id="txTable"></tbody>
+      </table>
+      <p class="totals" id="txTotals"></p>
+    </div>
+  </section>
+
+  <!-- BUDGETS -->
+  <section id="page-budgets" class="page">
+    <div class="panel">
+      <h2>Monthly budgets — <span id="budgetMonthLabel"></span></h2>
+      <p class="hint">Set a monthly limit per category. Bars turn red when spending passes the limit.</p>
+      <div id="budgetList"></div>
+      <p class="totals" id="budgetTotals"></p>
+    </div>
+  </section>
+
+  <!-- GOALS -->
+  <section id="page-goals" class="page">
+    <div class="panel">
+      <h2>Savings goals</h2>
+      <div class="goalgrid" id="goalGrid"></div>
+    </div>
+    <div class="panel">
+      <h2>Add a goal</h2>
+      <form id="goalForm" class="formgrid">
+        <label>Name <input type="text" id="gName" placeholder="e.g. New washing machine" required></label>
+        <label>Target (¥) <input type="number" id="gTarget" min="1" step="1" required></label>
+        <label>Already saved (¥) <input type="number" id="gSaved" min="0" step="1" value="0"></label>
+        <button type="submit" class="btn">Add goal</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- REPORTS -->
+  <section id="page-reports" class="page">
+    <div class="panel">
+      <h2>Monthly report — <span id="reportMonthLabel"></span></h2>
+      <div id="reportInsights"></div>
+      <table class="table">
+        <thead><tr><th>Category</th><th class="num">Budget</th><th class="num">Spent</th><th class="num">Left</th><th>Status</th></tr></thead>
+        <tbody id="reportTable"></tbody>
+      </table>
+    </div>
+    <div class="panel">
+      <h2>Your data</h2>
+      <p class="hint">Everything is stored only in this browser (localStorage). No account, no network, nothing leaves your device.</p>
+      <button class="btn secondary" id="exportBtn">Export data (JSON)</button>
+      <button class="btn secondary" id="importBtn">Import data (JSON)</button>
+      <input type="file" id="importFile" accept="application/json" hidden>
+      <button class="btn danger" id="resetBtn">Reset to demo data</button>
+      <p class="hint" id="dataMsg"></p>
+    </div>
+  </section>
+</main>
+
+<footer>HomeLedger — a household budget that runs entirely offline. Built for the make.fun “best household budget site” bounty.</footer>
+<script src="app.js"></script>
+</body>
+</html>
